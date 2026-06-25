@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RJ⚠️ // MILITARY_DASHBOARD</title>
+  <!-- Google Fonts: Orbitron & Roboto Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Audio Elements -->
+  <audio id="audio-click" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav" preload="auto"></audio>
+  <audio id="audio-keypress" src="https://assets.mixkit.co/active_storage/sfx/1627/1627-84.wav" preload="auto"></audio>
+  <audio id="audio-boot" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-84.wav" preload="auto"></audio>
+
+  <!-- Ambient background elements -->
+  <div class="grid-bg"></div>
+  <div class="scanline"></div>
+  <div class="vignette"></div>
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- INTRO & BOOT SEQUENCE OVERLAY -->
+  <div id="intro-screen">
+    <!-- Linux Boot Console -->
+    <div id="boot-console">
+      <div class="boot-log-container" id="boot-log-container"></div>
+      <div class="boot-input-line">
+        <span class="boot-prompt">root@rj_secure:~#</span>
+        <span class="boot-caret"></span>
+      </div>
+    </div>
+
+    <!-- Cyber Logo Transition -->
+    <div id="logo-transition" class="hidden">
+      <div class="cyber-logo-large">▲</div>
+      <div class="cyber-logo-text">RJ⚠️</div>
+      <div class="loading-bar-wrapper">
+        <div class="loading-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN HUD DASHBOARD CONTAINER -->
+  <div id="desktop-container">
+    
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <!-- Left: Logo & Core Brand -->
+      <div class="top-left">
+        <span class="logo-icon">▲</span>
+        <div class="branding">
+          <span class="brand-title">RJ⚠️</span>
+          <span class="brand-sub">SECURE_OS v9.81</span>
+        </div>
+      </div>
+
+      <!-- Center: Navigation Buttons -->
+      <nav class="top-center">
+        <button class="nav-btn active" data-tab="home">HOME</button>
+        <button class="nav-btn" data-tab="main">MAIN</button>
+        <button class="nav-btn" data-tab="system">SYSTEM</button>
+        <button class="nav-btn" data-tab="files">FILES</button>
+        <button class="nav-btn" data-tab="input">INPUT</button>
+        <button class="nav-btn" data-tab="output">OUTPUT</button>
+        <button class="nav-btn" data-tab="network">NETWORK</button>
+        <button class="nav-btn" data-tab="tools">TOOLS</button>
+        <button class="nav-btn" data-tab="settings">SETTINGS</button>
+        <button class="nav-btn" data-tab="status">STATUS</button>
+      </nav>
+
+      <!-- Right: Chronometer & Indicators -->
+      <div class="top-right">
+        <div class="indicators">
+          <span class="ind-dot green text-glow" title="Secure Encryption">🔐 AES_256</span>
+          <span class="ind-dot orange" id="ping-indicator">PING: 0ms</span>
+        </div>
+        <div class="chronometer">
+          <div id="time-display">00:00:00</div>
+          <div id="date-display">2026.06.25</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace-grid">
+      
+      <!-- LEFT PANEL: Chronometer & Telemetry Progress Bars -->
+      <section class="left-panel panel-container">
+        <span class="hud-corner tl"></span>
+        <span class="hud-corner tr"></span>
+        <span class="hud-corner bl"></span>
+        <span class="hud-corner br"></span>
+
+        <!-- Panel Clock & Date -->
+        <div class="panel-section clock-section">
+          <div class="panel-clock" id="panel-clock-time">00:00</div>
+          <div class="panel-date" id="panel-clock-date">JUNE 25, 2026</div>
+        </div>
+
+        <!-- Telemetry Gauges -->
+        <div class="panel-section">
+          <h2 class="section-title"><span class="prefix">▲</span> CORE_SYSTEM_TELEMETRY</h2>
+          <div class="telemetry-list">
+            <!-- CPU -->
+            <div class="telemetry-item" id="tel-cpu">
+              <div class="telemetry-header">
+                <span>CPU_FREQUENCY_LOAD</span>
+                <span class="item-value">0%</span>
+              </div>
+              <div class="progress-container">
+                <div class="progress-bar-glow"></div>
+                <div class="progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- GPU -->
+            <div class="telemetry-item" id="tel-gpu">
+              <div class="telemetry-header">
+                <span>GPU_CORE_TEMP</span>
+                <span class="item-value">0%</span>
+              </div>
+              <div class="progress-container">
+                <div class="progress-bar-glow"></div>
+                <div class="progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- RAM -->
+            <div class="telemetry-item" id="tel-ram">
+              <div class="telemetry-header">
+                <span>RAM_SECTOR_USAGE</span>
+                <span class="item-value">0%</span>
+              </div>
+              <div class="progress-container">
+                <div class="progress-bar-glow"></div>
+                <div class="progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- Storage -->
+            <div class="telemetry-item" id="tel-storage">
+              <div class="telemetry-header">
+                <span>SSD_SECTOR_ROOT</span>
+                <span class="item-value">0%</span>
+              </div>
+              <div class="progress-container">
+                <div class="progress-bar-glow"></div>
+                <div class="progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- Temperature -->
+            <div class="telemetry-item" id="tel-temp">
+              <div class="telemetry-header">
+                <span>THERMAL_DIAG_TEMP</span>
+                <span class="item-value">0°C</span>
+              </div>
+              <div class="progress-container">
+                <div class="progress-bar-glow"></div>
+                <div class="progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- Battery -->
+            <div class="telemetry-item" id="tel-bat">
+              <div class="telemetry-header">
+                <span>RESERVE_CELL_POWER</span>
+                <span class="item-value">0%</span>
+              </div>
+              <div class="progress-container">
+                <div class="progress-bar-glow"></div>
+                <div class="progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Micro logs & mini graph -->
+        <div class="panel-section logs-section">
+          <h2 class="section-title"><span class="prefix">▲</span> MICRO_LOG_STREAM</h2>
+          <div class="micro-logs" id="micro-logs-container">
+            <!-- Appended program logs -->
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER PANEL: PowerShell Style Shell -->
+      <section class="center-panel panel-container">
+        <span class="hud-corner tl"></span>
+        <span class="hud-corner tr"></span>
+        <span class="hud-corner bl"></span>
+        <span class="hud-corner br"></span>
+
+        <div class="terminal-container">
+          <div class="terminal-titlebar">
+            <span class="terminal-title">🖥️ Administrator: Secure_PowerShell_Console</span>
+            <div class="titlebar-controls">
+              <span>─</span>
+              <span>❑</span>
+              <span>✕</span>
+            </div>
+          </div>
+          <div class="terminal-body" id="terminal-screen">
+            <div class="terminal-history" id="terminal-history">
+              <!-- Logs will print here -->
+            </div>
+            <div class="terminal-input-line">
+              <span class="prompt-prefix">PS F:\RJ⚜️\CyberHUD></span>
+              <span id="terminal-buffer"></span>
+              <span class="terminal-caret"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Military Radar & Concentric HUD Scan -->
+      <section class="right-panel panel-container">
+        <span class="hud-corner tl"></span>
+        <span class="hud-corner tr"></span>
+        <span class="hud-corner bl"></span>
+        <span class="hud-corner br"></span>
+
+        <!-- SVG Radar Scanning Section -->
+        <div class="panel-section radar-section">
+          <h2 class="section-title"><span class="prefix">▲</span> SCANNING_RADAR_RETICLE</h2>
+          <div class="radar-container">
+            <svg class="radar-svg" viewBox="-100 -100 200 200">
+              <!-- Concentric HUD rings -->
+              <circle cx="0" cy="0" r="95" class="radar-ring outer" />
+              <circle cx="0" cy="0" r="72" class="radar-ring middle" />
+              <circle cx="0" cy="0" r="48" class="radar-ring inner" />
+              <circle cx="0" cy="0" r="22" class="radar-ring core" />
+              <circle cx="0" cy="0" r="3" class="radar-center" />
+
+              <!-- Sweeper axes -->
+              <line x1="-100" y1="0" x2="100" y2="0" class="radar-axis" />
+              <line x1="0" y1="-100" x2="0" y2="100" class="radar-axis" />
+              
+              <!-- Outer technical dials -->
+              <circle cx="0" cy="0" r="90" class="radar-dashed-outer" stroke-dasharray="8, 6" />
+              <circle cx="0" cy="0" r="80" class="radar-dashed-inner" stroke-dasharray="2, 10" />
+
+              <!-- Sweeper scanline -->
+              <line x1="0" y1="0" x2="0" y2="-95" class="radar-sweep" />
+
+              <!-- Orbiting Target Coordinates -->
+              <g class="radar-target" id="hud-tgt-1" transform="translate(35, -45)">
+                <circle cx="0" cy="0" r="4" class="target-center" />
+                <circle cx="0" cy="0" r="8" class="target-outer" />
+              </g>
+              <g class="radar-target" id="hud-tgt-2" transform="translate(-60, 25)">
+                <circle cx="0" cy="0" r="4" class="target-center" />
+                <circle cx="0" cy="0" r="8" class="target-outer" />
+              </g>
+            </svg>
+            <div class="radar-telemetry">
+              <span id="rad-bearing">BEARING: 182.4°</span>
+              <span id="rad-status">SECTOR: CLEAR</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Network metrics panel -->
+        <div class="panel-section">
+          <h2 class="section-title"><span class="prefix">▲</span> NETWORK_FLOW_DIAGNOSTIC</h2>
+          <div class="network-diagnostics">
+            <div class="diag-row">
+              <span class="lbl">GATEWAY_CONN</span>
+              <span class="val success-text">SECURE</span>
+            </div>
+            <div class="diag-row">
+              <span class="lbl">IP_ADDRESS</span>
+              <span class="val text-glow">172.16.254.1</span>
+            </div>
+            <div class="diag-row">
+              <span class="lbl">PING_LATENCY</span>
+              <span class="val text-glow" id="ping-val">10ms</span>
+            </div>
+            <div class="bandwidth-rates">
+              <div class="bandwidth-box">
+                <span class="lbl">▲ UPLOAD</span>
+                <span class="val text-glow" id="speed-up">48.2 Mb/s</span>
+              </div>
+              <div class="bandwidth-box">
+                <span class="lbl">▼ DOWNLOAD</span>
+                <span class="val text-glow" id="speed-down">280.4 Mb/s</span>
+              </div>
+            </div>
+            
+            <!-- Packet Flow Graph -->
+            <div class="packet-flow-chart" id="packet-flow-chart">
+              <div class="chart-bar" style="height: 30%"></div>
+              <div class="chart-bar" style="height: 40%"></div>
+              <div class="chart-bar" style="height: 55%"></div>
+              <div class="chart-bar" style="height: 80%"></div>
+              <div class="chart-bar" style="height: 90%"></div>
+              <div class="chart-bar" style="height: 70%"></div>
+              <div class="chart-bar" style="height: 45%"></div>
+              <div class="chart-bar" style="height: 60%"></div>
+              <div class="chart-bar" style="height: 85%"></div>
+              <div class="chart-bar" style="height: 95%"></div>
+              <div class="chart-bar" style="height: 70%"></div>
+              <div class="chart-bar" style="height: 50%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER CONTROLS DOCK & KEYBOARD -->
+    <footer class="footer-bar">
+      <!-- Applications/Folders Dock -->
+      <section class="dock-panel panel-container">
+        <span class="hud-corner tl"></span>
+        <span class="hud-corner tr"></span>
+        <span class="hud-corner bl"></span>
+        <span class="hud-corner br"></span>
+        
+        <div class="app-dock">
+          <div class="dock-item" data-action="folders">
+            <span class="dock-icon">📂</span>
+            <span class="dock-label">FOLDERS</span>
+          </div>
+          <div class="dock-item" data-action="downloads">
+            <span class="dock-icon">📥</span>
+            <span class="dock-label">DOWNLOADS</span>
+          </div>
+          <div class="dock-item" data-action="projects">
+            <span class="dock-icon">🛠️</span>
+            <span class="dock-label">PROJECTS</span>
+          </div>
+          <div class="dock-item" data-action="media">
+            <span class="dock-icon">🎬</span>
+            <span class="dock-label">MEDIA</span>
+          </div>
+          <div class="dock-item" data-action="browser">
+            <span class="dock-icon">🌐</span>
+            <span class="dock-label">BROWSER</span>
+          </div>
+          <div class="dock-item" data-action="settings">
+            <span class="dock-icon">⚙️</span>
+            <span class="dock-label">SETTINGS</span>
+          </div>
+          <div class="dock-item power" data-action="power">
+            <span class="dock-icon red-glow">🔌</span>
+            <span class="dock-label">POWER</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Keyboard -->
+      <section class="keyboard-panel panel-container">
+        <span class="hud-corner tl"></span>
+        <span class="hud-corner tr"></span>
+        <span class="hud-corner bl"></span>
+        <span class="hud-corner br"></span>
+
+        <div class="keyboard-grid">
+          <!-- Row 1: Function Keys -->
+          <div class="keyboard-row">
+            <button class="key fn" id="key-Esc" data-key="Escape">ESC</button>
+            <button class="key fn" id="key-F1" data-key="F1">F1</button>
+            <button class="key fn" id="key-F2" data-key="F2">F2</button>
+            <button class="key fn" id="key-F3" data-key="F3">F3</button>
+            <button class="key fn" id="key-F4" data-key="F4">F4</button>
+            <div class="key-spacer small"></div>
+            <button class="key fn" id="key-F5" data-key="F5">F5</button>
+            <button class="key fn" id="key-F6" data-key="F6">F6</button>
+            <button class="key fn" id="key-F7" data-key="F7">F7</button>
+            <button class="key fn" id="key-F8" data-key="F8">F8</button>
+            <div class="key-spacer small"></div>
+            <button class="key fn" id="key-F9" data-key="F9">F9</button>
+            <button class="key fn" id="key-F10" data-key="F10">F10</button>
+            <button class="key fn" id="key-F11" data-key="F11">F11</button>
+            <button class="key fn" id="key-F12" data-key="F12">F12</button>
+          </div>
+
+          <!-- Row 2: Numbers -->
+          <div class="keyboard-row">
+            <button class="key" id="key-`" data-key="`">~</button>
+            <button class="key" id="key-1" data-key="1">1</button>
+            <button class="key" id="key-2" data-key="2">2</button>
+            <button class="key" id="key-3" data-key="3">3</button>
+            <button class="key" id="key-4" data-key="4">4</button>
+            <button class="key" id="key-5" data-key="5">5</button>
+            <button class="key" id="key-6" data-key="6">6</button>
+            <button class="key" id="key-7" data-key="7">7</button>
+            <button class="key" id="key-8" data-key="8">8</button>
+            <button class="key" id="key-9" data-key="9">9</button>
+            <button class="key" id="key-0" data-key="0">0</button>
+            <button class="key" id="key--" data-key="-">-</button>
+            <button class="key" id="key-=" data-key="=">=</button>
+            <button class="key control-key width-double" id="key-Backspace" data-key="Backspace">BACKSPACE</button>
+          </div>
+
+          <!-- Row 3: Letters Q-P -->
+          <div class="keyboard-row">
+            <button class="key control-key width-onehalf" id="key-Tab" data-key="Tab">TAB</button>
+            <button class="key" id="key-Q" data-key="q">Q</button>
+            <button class="key" id="key-W" data-key="w">W</button>
+            <button class="key" id="key-E" data-key="e">E</button>
+            <button class="key" id="key-R" data-key="r">R</button>
+            <button class="key" id="key-T" data-key="t">T</button>
+            <button class="key" id="key-Y" data-key="y">Y</button>
+            <button class="key" id="key-U" data-key="u">U</button>
+            <button class="key" id="key-I" data-key="i">I</button>
+            <button class="key" id="key-O" data-key="o">O</button>
+            <button class="key" id="key-P" data-key="p">P</button>
+            <button class="key" id="key-[" data-key="[">[</button>
+            <button class="key" id="key-]" data-key="]">]</button>
+            <button class="key" id="key-\\" data-key="\">\</button>
+          </div>
+
+          <!-- Row 4: Letters A-L -->
+          <div class="keyboard-row">
+            <button class="key control-key width-double" id="key-CapsLock" data-key="CapsLock">CAPS</button>
+            <button class="key" id="key-A" data-key="a">A</button>
+            <button class="key" id="key-S" data-key="s">S</button>
+            <button class="key" id="key-D" data-key="d">D</button>
+            <button class="key" id="key-F" data-key="f">F</button>
+            <button class="key" id="key-G" data-key="g">G</button>
+            <button class="key" id="key-H" data-key="h">H</button>
+            <button class="key" id="key-J" data-key="j">J</button>
+            <button class="key" id="key-K" data-key="k">K</button>
+            <button class="key" id="key-L" data-key="l">L</button>
+            <button class="key" id="key-;" data-key=";">;</button>
+            <button class="key" id="key-'" data-key="'">'</button>
+            <button class="key control-key width-double" id="key-Enter" data-key="Enter">ENTER</button>
+          </div>
+
+          <!-- Row 5: Letters Z-M -->
+          <div class="keyboard-row">
+            <button class="key control-key width-twohalf" id="key-Shift" data-key="Shift">SHIFT</button>
+            <button class="key" id="key-Z" data-key="z">Z</button>
+            <button class="key" id="key-X" data-key="x">X</button>
+            <button class="key" id="key-C" data-key="c">C</button>
+            <button class="key" id="key-V" data-key="v">V</button>
+            <button class="key" id="key-B" data-key="b">B</button>
+            <button class="key" id="key-N" data-key="n">N</button>
+            <button class="key" id="key-M" data-key="m">M</button>
+            <button class="key" id="key-," data-key=",">,</button>
+            <button class="key" id="key-." data-key=".">.</button>
+            <button class="key" id="key-/" data-key="/">/</button>
+            <div class="key-spacer small"></div>
+            <button class="key arrow" id="key-ArrowUp" data-key="ArrowUp">▲</button>
+            <div class="key-spacer small"></div>
+          </div>
+
+          <!-- Row 6: Space, Ctrl, Alt -->
+          <div class="keyboard-row">
+            <button class="key control-key width-onehalf" id="key-Control" data-key="Control">CTRL</button>
+            <button class="key control-key width-onehalf" id="key-Alt" data-key="Alt">ALT</button>
+            <button class="key spacebar" id="key-Space" data-key=" ">SPACEBAR</button>
+            <button class="key control-key width-onehalf" id="key-AltGraph" data-key="AltGraph">ALT</button>
+            <button class="key control-key width-onehalf" id="key-ContextMenu" data-key="ContextMenu">SYS</button>
+            <div class="key-spacer small"></div>
+            <button class="key arrow" id="key-ArrowLeft" data-key="ArrowLeft">◀</button>
+            <button class="key arrow" id="key-ArrowDown" data-key="ArrowDown">▼</button>
+            <button class="key arrow" id="key-ArrowRight" data-key="ArrowRight">▶</button>
+          </div>
+        </div>
+      </section>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

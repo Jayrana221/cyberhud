@@ -1,0 +1,1033 @@
+/* ==========================================================================
+   CYBER_HUD // MAIN STYLESHEET
+   Futuristic Military Command Operating System HUD
+   Theme: Sleek Glassmorphism, Neon Orange, Success Green, Cyber Vignettes
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Variables & System Setup
+   -------------------------------------------------------------------------- */
+:root {
+  --color-bg: #050505;
+  --color-panel: rgba(17, 17, 17, 0.88);
+  --color-panel-solid: #111111;
+  
+  /* Cyber orange palette */
+  --color-primary: #ff8c00;
+  --color-glow: #ffb347;
+  --color-term-text: #ffa84c;
+  --color-border: rgba(255, 140, 0, 0.55);
+  --color-border-dim: rgba(255, 140, 0, 0.2);
+
+  /* Secondary cues */
+  --color-success: #7CFF7C;
+  --color-success-dim: rgba(124, 255, 124, 0.3);
+  --color-red: #ff3b30;
+  
+  /* Glowing shadows */
+  --shadow-glow: 0 0 15px rgba(255, 140, 0, 0.5);
+  --shadow-glow-strong: 0 0 25px rgba(255, 140, 0, 0.7);
+  --shadow-glow-green: 0 0 15px rgba(124, 255, 124, 0.5);
+  
+  /* Typography */
+  --font-primary: 'Orbitron', 'Roboto Mono', 'Consolas', monospace;
+  --font-console: 'Roboto Mono', 'Consolas', monospace;
+}
+
+/* --------------------------------------------------------------------------
+   1. Reset & Global Styles
+   -------------------------------------------------------------------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--color-bg);
+  font-family: var(--font-primary);
+  color: var(--color-glow);
+  font-size: 13px;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.4);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Futuristic Ambient Overlay Textures
+   -------------------------------------------------------------------------- */
+/* Dynamic Moving Grid Background */
+.grid-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  background-image: 
+    linear-gradient(rgba(255, 140, 0, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 140, 0, 0.035) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: grid-slide 35s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes grid-slide {
+  0% { background-position: 0 0; }
+  100% { background-position: 50px 100px; }
+}
+
+/* CRT Scanline Sweeper */
+.scanline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 140, 0, 0.15);
+  box-shadow: 0 0 12px rgba(255, 140, 0, 0.45);
+  z-index: 999;
+  pointer-events: none;
+  animation: scanline-cycle 7s linear infinite;
+}
+
+@keyframes scanline-cycle {
+  0% { top: -20px; }
+  100% { top: calc(100% + 20px); }
+}
+
+/* Soft Edge Vignette */
+.vignette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-shadow: inset 0 0 80px rgba(0,0,0,0.95), inset 0 0 30px rgba(255, 140, 0, 0.1);
+  z-index: 1000;
+  pointer-events: none;
+  border: 1px solid rgba(255, 140, 0, 0.2);
+  margin: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+}
+
+/* Particles Overlay Canvas */
+#particle-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* CRT grid-mesh overlay lines */
+body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
+  background-size: 100% 4px;
+  z-index: 998;
+  pointer-events: none;
+  opacity: 0.3;
+}
+
+/* --------------------------------------------------------------------------
+   3. Intro sequence & Boot Overlay
+   -------------------------------------------------------------------------- */
+#intro-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #000;
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Simulating initial power-on brightness climb */
+  animation: power-on-brightness 3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes power-on-brightness {
+  0% { filter: brightness(0); opacity: 1; }
+  10% { filter: brightness(0.2); }
+  30% { filter: brightness(0.6); }
+  100% { filter: brightness(1); opacity: 1; }
+}
+
+/* Boot sequence console logs */
+#boot-console {
+  width: 90%;
+  max-width: 800px;
+  height: 80vh;
+  border: 1px solid var(--color-border-dim);
+  background: rgba(5, 5, 5, 0.95);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+  font-family: var(--font-console);
+  color: var(--color-term-text);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 4px;
+}
+
+.boot-log-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
+.boot-line {
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-all;
+  animation: boot-line-fade 0.1s ease-out forwards;
+}
+
+@keyframes boot-line-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.boot-line.ok { color: var(--color-success); }
+.boot-line.warn { color: #ffcc00; }
+.boot-line.err { color: var(--color-red); }
+
+.boot-input-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.boot-prompt {
+  font-weight: bold;
+}
+.boot-caret {
+  width: 8px;
+  height: 15px;
+  background-color: var(--color-term-text);
+  animation: blink 1s step-end infinite;
+}
+
+/* Scaling Logo Transition screen */
+#logo-transition {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.cyber-logo-large {
+  font-size: 96px;
+  color: var(--color-primary);
+  text-shadow: var(--shadow-glow-strong);
+  margin-bottom: 15px;
+  animation: logo-zoom 2.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes logo-zoom {
+  0% { transform: scale(0.4); opacity: 0; filter: blur(5px); }
+  50% { transform: scale(1.1); opacity: 1; filter: blur(0); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.cyber-logo-text {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: var(--color-glow);
+  text-shadow: var(--shadow-glow);
+  margin-bottom: 30px;
+}
+
+.loading-bar-wrapper {
+  width: 320px;
+  height: 4px;
+  border: 1px solid var(--color-border-dim);
+  background: rgba(0,0,0,0.6);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.loading-bar {
+  width: 0%;
+  height: 100%;
+  background: var(--color-primary);
+  box-shadow: 0 0 10px var(--color-primary);
+  transition: width 0.1s linear;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Desktop Container
+   -------------------------------------------------------------------------- */
+#desktop-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-rows: 55px 1fr 180px;
+  padding: 10px;
+  gap: 10px;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 1.8s cubic-bezier(0.19, 1, 0.22, 1), transform 1.8s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+#desktop-container.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.panel-container {
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-border);
+  box-shadow: inset 0 0 12px rgba(255, 140, 0, 0.05);
+  backdrop-filter: blur(6px);
+  position: relative;
+  border-radius: 3px;
+}
+
+/* HUD Corner Brackets */
+.hud-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--color-primary);
+  border-style: solid;
+  pointer-events: none;
+}
+.hud-corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.hud-corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+.hud-corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+.hud-corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+/* --------------------------------------------------------------------------
+   5. Top Bar Panel
+   -------------------------------------------------------------------------- */
+.top-bar {
+  display: grid;
+  grid-template-columns: 260px 1fr 280px;
+  align-items: center;
+  padding: 0 15px;
+  border: 1px solid var(--color-border);
+  background-color: rgba(17, 17, 17, 0.95);
+  border-radius: 3px;
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  font-size: 22px;
+  color: var(--color-primary);
+  text-shadow: var(--shadow-glow);
+}
+.branding {
+  display: flex;
+  flex-direction: column;
+}
+.brand-title {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--color-primary);
+}
+.brand-sub {
+  font-size: 8px;
+  color: rgba(255, 179, 71, 0.7);
+  letter-spacing: 0.5px;
+}
+
+.top-center {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  align-items: center;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--color-border-dim);
+  color: var(--color-glow);
+  font-family: var(--font-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.25s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.nav-btn:hover {
+  background-color: rgba(255, 140, 0, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-glow-dim);
+  text-shadow: var(--shadow-glow);
+  color: #fff;
+}
+
+.nav-btn.active {
+  background-color: rgba(255, 140, 0, 0.2);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-glow);
+  text-shadow: var(--shadow-glow);
+  color: #fff;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 15px;
+}
+
+.indicators {
+  display: flex;
+  gap: 10px;
+  font-size: 9px;
+  font-weight: bold;
+}
+
+.success-text {
+  color: var(--color-success) !important;
+  text-shadow: var(--shadow-glow-green);
+}
+
+.chronometer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+#time-display {
+  font-size: 17px;
+  font-weight: bold;
+  color: var(--color-primary);
+  text-shadow: var(--shadow-glow-dim);
+}
+#date-display {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: rgba(255, 179, 71, 0.8);
+}
+
+/* --------------------------------------------------------------------------
+   6. Main Workspace Panels
+   -------------------------------------------------------------------------- */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr 280px;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+.left-panel, .right-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 15px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-title {
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  color: var(--color-primary);
+  border-bottom: 1px solid var(--color-border-dim);
+  padding-bottom: 5px;
+  display: flex;
+  align-items: center;
+}
+.section-title .prefix {
+  font-size: 8px;
+  margin-right: 5px;
+  animation: blink 2s infinite step-end;
+}
+
+@keyframes blink {
+  from, to { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+/* Clock section of Left panel */
+.clock-section {
+  text-align: center;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--color-border-dim);
+}
+.panel-clock {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--color-primary);
+  text-shadow: var(--shadow-glow);
+}
+.panel-date {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--color-glow);
+  opacity: 0.85;
+}
+
+/* Telemetry list progress bars */
+.telemetry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.telemetry-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.telemetry-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+}
+.telemetry-header span:first-child {
+  color: rgba(255, 179, 71, 0.85);
+}
+.telemetry-header .item-value {
+  font-weight: bold;
+  font-family: var(--font-console);
+  color: var(--color-glow);
+}
+
+.progress-container {
+  height: 8px;
+  border: 1px solid var(--color-border-dim);
+  background: rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+  border-radius: 1px;
+}
+.progress-bar-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background-color: var(--color-primary);
+  filter: blur(3px);
+  opacity: 0.4;
+  transition: width 0.3s ease-out;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-glow) 100%);
+  position: relative;
+  transition: width 0.3s ease-out;
+}
+.progress-bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent 80%, rgba(0,0,0,0.85) 80%);
+  background-size: 6px 100%;
+}
+
+/* Micro Logs list */
+.micro-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 110px;
+  overflow-y: auto;
+  font-family: var(--font-console);
+  font-size: 9px;
+  color: rgba(255, 179, 71, 0.7);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--color-border-dim);
+  padding: 6px;
+  border-radius: 2px;
+}
+.micro-log-line {
+  line-height: 1.3;
+  animation: boot-line-fade 0.2s forwards;
+}
+
+/* --------------------------------------------------------------------------
+   7. Center Panel - PowerShell Shell window
+   -------------------------------------------------------------------------- */
+.center-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 2px;
+  overflow: hidden;
+}
+
+.terminal-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: rgba(5, 5, 5, 0.98);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.terminal-titlebar {
+  height: 30px;
+  background: rgba(255, 140, 0, 0.08);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+.terminal-title {
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: var(--color-primary);
+}
+.titlebar-controls {
+  display: flex;
+  gap: 12px;
+  font-size: 9px;
+  color: rgba(255, 140, 0, 0.7);
+}
+
+.terminal-body {
+  flex-grow: 1;
+  padding: 12px;
+  font-family: var(--font-console);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--color-term-text);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.terminal-history {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.terminal-line {
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+.terminal-line.cmd-echo {
+  color: #fff;
+  font-weight: bold;
+}
+.terminal-line.sys-info {
+  color: var(--color-success);
+}
+.terminal-line.sys-warn {
+  color: #ffb347;
+}
+.terminal-line.sys-err {
+  color: var(--color-red);
+}
+
+.terminal-input-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.prompt-prefix {
+  color: var(--color-primary);
+  font-weight: bold;
+}
+#terminal-buffer {
+  color: #fff;
+  white-space: pre;
+}
+.terminal-caret {
+  width: 6px;
+  height: 13px;
+  background-color: var(--color-glow);
+  box-shadow: 0 0 6px var(--color-glow);
+  animation: cursor-blink 1s step-end infinite;
+}
+
+@keyframes cursor-blink {
+  from, to { background-color: transparent; box-shadow: none; }
+  50% { background-color: var(--color-glow); box-shadow: 0 0 6px var(--color-glow); }
+}
+
+/* --------------------------------------------------------------------------
+   8. Right Panel - Military Radar
+   -------------------------------------------------------------------------- */
+.radar-section {
+  align-items: center;
+}
+
+.radar-container {
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 1;
+  position: relative;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--color-border-dim);
+  padding: 8px;
+  border-radius: 4px;
+}
+
+.radar-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.radar-ring {
+  fill: none;
+  stroke: var(--color-primary);
+  opacity: 0.25;
+  stroke-width: 1px;
+}
+.radar-ring.outer { stroke-width: 1.5px; opacity: 0.45; }
+.radar-ring.middle { stroke-width: 1px; }
+.radar-ring.inner { stroke-width: 1px; }
+.radar-ring.core { stroke-width: 1px; }
+.radar-center { fill: var(--color-glow); }
+
+.radar-axis {
+  stroke: var(--color-primary);
+  stroke-width: 0.8px;
+  opacity: 0.2;
+}
+
+.radar-dashed-outer {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1px;
+  opacity: 0.4;
+  transform-origin: center;
+  animation: rotate-cw 25s linear infinite;
+}
+.radar-dashed-inner {
+  fill: none;
+  stroke: var(--color-glow);
+  stroke-width: 0.8px;
+  opacity: 0.3;
+  transform-origin: center;
+  animation: rotate-ccw 18s linear infinite;
+}
+
+.radar-sweep {
+  stroke: var(--color-glow);
+  stroke-width: 2px;
+  opacity: 0.85;
+  transform-origin: 0px 0px;
+  animation: rotate-cw 4.5s linear infinite;
+}
+
+@keyframes rotate-cw {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes rotate-ccw {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+/* Radar Target Coordinates */
+.target-center {
+  fill: var(--color-glow);
+}
+.target-outer {
+  fill: none;
+  stroke: var(--color-glow);
+  stroke-width: 1px;
+  animation: pulse-ring 1.5s ease-out infinite;
+  transform-origin: center;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.radar-telemetry {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 8px;
+  font-weight: bold;
+  color: var(--color-primary);
+}
+
+/* Network diagnostics */
+.network-diagnostics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.diag-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  border-bottom: 1px dashed var(--color-border-dim);
+  padding-bottom: 3px;
+}
+.diag-row .lbl { color: rgba(255, 179, 71, 0.7); }
+.diag-row .val { font-weight: bold; font-family: var(--font-console); color: var(--color-glow); }
+
+.bandwidth-rates {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.bandwidth-box {
+  background: rgba(255, 140, 0, 0.03);
+  border: 1px solid var(--color-border-dim);
+  padding: 5px;
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.bandwidth-box .lbl { font-size: 8px; color: rgba(255, 179, 71, 0.65); }
+.bandwidth-box .val { font-size: 11px; font-weight: bold; font-family: var(--font-console); color: var(--color-glow); }
+
+.packet-flow-chart {
+  height: 40px;
+  border: 1px solid var(--color-border-dim);
+  background: rgba(0,0,0,0.5);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  align-items: flex-end;
+  padding: 4px;
+  border-radius: 2px;
+}
+.packet-flow-chart .chart-bar {
+  background-color: var(--color-primary);
+  opacity: 0.6;
+  border-radius: 1px 1px 0 0;
+  transition: height 0.3s ease-out;
+}
+
+/* --------------------------------------------------------------------------
+   9. Footer dock & keyboard layout
+   -------------------------------------------------------------------------- */
+.footer-bar {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 10px;
+  height: 100%;
+}
+
+/* Left footer Application Dock */
+.dock-panel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+}
+
+.app-dock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+}
+
+.dock-item {
+  border: 1px solid var(--color-border-dim);
+  background: rgba(255, 140, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.25s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.dock-icon {
+  font-size: 18px;
+  transition: transform 0.2s;
+}
+.dock-label {
+  font-size: 7.5px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  color: var(--color-glow);
+}
+
+.dock-item:hover {
+  background: rgba(255, 140, 0, 0.08);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-glow-dim);
+}
+.dock-item:hover .dock-icon {
+  transform: scale(1.15) translateY(-2px);
+}
+.dock-item:active {
+  transform: scale(0.95);
+}
+
+.dock-item.power:hover {
+  background: rgba(255, 59, 48, 0.12);
+  border-color: var(--color-red);
+  box-shadow: 0 0 10px rgba(255, 59, 48, 0.4);
+}
+.dock-item.power:hover .dock-label {
+  color: var(--color-red);
+}
+
+/* Right footer keyboard panel */
+.keyboard-panel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+}
+
+.keyboard-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  max-width: 850px;
+  height: 100%;
+  justify-content: center;
+}
+
+.keyboard-row {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+}
+
+.key {
+  height: 22px;
+  min-width: 20px;
+  flex-grow: 1;
+  flex-basis: 0;
+  background: rgba(17, 17, 17, 0.7);
+  border: 1px solid var(--color-border-dim);
+  color: var(--color-glow);
+  font-family: var(--font-console);
+  font-size: 7.5px;
+  font-weight: bold;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.1s ease-out;
+}
+
+.key.fn { background: rgba(255, 140, 0, 0.03); color: var(--color-primary); }
+.key.control-key { background: rgba(255, 140, 0, 0.05); color: var(--color-primary); }
+
+.key.width-onehalf { flex-grow: 1.5; }
+.key.width-double { flex-grow: 2; }
+.key.width-twohalf { flex-grow: 2.5; }
+.key.spacebar { flex-grow: 6; }
+.key.arrow { flex-grow: 0.8; }
+
+.key-spacer { flex-grow: 0.5; pointer-events: none; }
+.key-spacer.small { flex-grow: 0.25; }
+
+.key:hover {
+  background: rgba(255, 140, 0, 0.12);
+  border-color: var(--color-primary);
+  color: #fff;
+  box-shadow: var(--shadow-glow-dim);
+  transform: translateY(-1px);
+}
+
+.key.active, .key:active {
+  background: var(--color-primary) !important;
+  border-color: var(--color-glow) !important;
+  color: #000 !important;
+  box-shadow: var(--shadow-glow);
+  transform: translateY(1px);
+}
+
+/* --------------------------------------------------------------------------
+   10. Responsiveness
+   -------------------------------------------------------------------------- */
+@media (max-width: 1200px) {
+  .workspace-grid {
+    grid-template-columns: 240px 1fr 240px;
+  }
+  .footer-bar {
+    grid-template-columns: 240px 1fr;
+  }
+}
+
+@media (max-width: 992px) {
+  #desktop-container {
+    grid-template-rows: auto 1fr;
+    overflow-y: auto;
+  }
+  .top-bar {
+    grid-template-columns: 1fr;
+    height: auto;
+    padding: 10px;
+    gap: 8px;
+    text-align: center;
+  }
+  .top-right {
+    justify-content: center;
+  }
+  .workspace-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .footer-bar {
+    display: none; /* Hide footer items on small screen layout */
+  }
+}
